@@ -1,0 +1,462 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>MedRAG - Medical Research & Learning Assistant</title>
+    <meta name="description"
+        content="AI-powered medical research assistant with access to medical textbooks and 35M+ PubMed articles.">
+    <link rel="stylesheet" href="styles.css">
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link
+        href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800&family=Playfair+Display:wght@600;700;800&display=swap"
+        rel="stylesheet">
+    <script src="https://unpkg.com/lucide@latest"></script>
+</head>
+
+<body>
+    <!-- Main Container -->
+    <div class="app-wrapper">
+
+        <!-- Top Navigation Bar -->
+        <nav class="top-navbar">
+            <div class="nav-left">
+                <!-- Hamburger Menu (mobile only) -->
+                <button class="icon-btn mobile-menu-btn" id="mobileMenuBtn" onclick="toggleMobileSidebar()" title="History">
+                    <i data-lucide="menu"></i>
+                </button>
+                <div class="logo-container">
+                    <div class="logo-icon">
+                        <i data-lucide="dna"></i>
+                    </div>
+                    <div class="logo-text">
+                        <h1>MedRAG</h1>
+                        <span>Research Assistant</span>
+                    </div>
+                </div>
+            </div>
+
+            <div class="nav-center">
+                <div class="search-mode-selector">
+                    <button class="mode-btn active" data-mode="hybrid">
+                        <i data-lucide="book-open-check"></i>
+                        Hybrid Search
+                    </button>
+                    <button class="mode-btn" data-mode="textbook">
+                        <i data-lucide="book"></i>
+                        Textbooks Only
+                    </button>
+                    <button class="mode-btn" data-mode="pubmed">
+                        <i data-lucide="microscope"></i>
+                        PubMed Only
+                    </button>
+                </div>
+            </div>
+
+            <div class="nav-right">
+                <button class="icon-btn opd-nav-btn" onclick="toggleOPD()" title="OPD Assistant">
+                    <i data-lucide="stethoscope"></i>
+                </button>
+                <div class="user-profile">
+                    <div class="user-avatar">AK</div>
+                </div>
+            </div>
+        </nav>
+
+        <!-- Main Content Grid -->
+        <div class="main-grid">
+
+            <!-- Left Sidebar - History -->
+            <aside class="left-sidebar" id="historyPanel">
+                <div class="sidebar-header" style="justify-content: center; padding: 1.25rem 1rem;">
+                    <button class="new-chat-btn" onclick="newChat()" title="Start New Chat"
+                        style="width: 100%; justify-content: center; background: var(--gradient-brand); border: none; padding: 10px 15px; border-radius: 10px; font-weight: 600; color: white; display: flex; align-items: center; gap: 8px; cursor: pointer; transition: all 0.2s ease;">
+                        <i data-lucide="plus" style="width: 18px; height: 18px; color: white;"></i> New Chat
+                    </button>
+                </div>
+                <div class="history-list" id="historyList">
+                    <!-- Dynamically populated -->
+                </div>
+                <!-- Settings Footer -->
+                <div class="sidebar-footer">
+                    <button class="clear-history-btn" onclick="clearAllHistory()" title="Clear All History">
+                        <i data-lucide="trash-2"></i> Clear History
+                    </button>
+                </div>
+            </aside>
+
+            <!-- Center - Main Chat Area -->
+            <main class="center-content">
+
+                <!-- Welcome Hero -->
+                <div id="welcomeHero" class="welcome-hero">
+                    <div class="hero-badge">
+                        <i data-lucide="shield-check"></i>
+                        Evidence-Based Learning
+                    </div>
+                    <h1 class="hero-title">Medical Research Assistant</h1>
+                    <p class="hero-subtitle">Search across verified medical textbooks and 35M+ peer-reviewed PubMed
+                        articles with AI-powered synthesis.</p>
+                </div>
+
+                <!-- Chat Messages Container -->
+                <div id="chatContainer" class="chat-messages">
+                    <!-- Messages appear here -->
+                </div>
+
+                <!-- Query Input Box -->
+                <div class="query-input-container">
+                    <div class="input-wrapper">
+                        <div class="input-top">
+                            <textarea id="queryInput"
+                                placeholder="Ask a medical question?"
+                                rows="1"></textarea>
+                        </div>
+                        <div class="input-bottom">
+                            <div class="input-left">
+                                <button class="tool-btn" id="toolsBtn" onclick="toggleTools()">
+                                    <i data-lucide="wand-2"></i>
+                                    <span id="selectedToolLabel">AI Tools</span>
+                                </button>
+
+                                <!-- Tools Dropdown -->
+                                <div class="tools-dropdown" id="toolsDropdown">
+                                    <div class="tool-item" onclick="selectTool('default')">
+                                        <i data-lucide="message-square"></i>
+                                        <div>
+                                            <div class="tool-name">General Chat</div>
+                                            <div class="tool-desc">Ask any medical question</div>
+                                        </div>
+                                    </div>
+                                    <div class="tool-item" onclick="selectTool('study')">
+                                        <i data-lucide="graduation-cap"></i>
+                                        <div>
+                                            <div class="tool-name">Study Mode</div>
+                                            <div class="tool-desc">Medical Exam Prep</div>
+                                        </div>
+                                    </div>
+                                    <div class="tool-item" onclick="selectTool('websearch')">
+                                        <i data-lucide="globe"></i>
+                                        <div>
+                                            <div class="tool-name">Web Search</div>
+                                            <div class="tool-desc">Latest Research & Articles</div>
+                                        </div>
+                                    </div>
+                                </div>
+                            </div>
+
+                            <div class="input-right">
+                                <select id="modelSelector" class="model-select">
+                                    <optgroup label="Groq">
+                                        <option value="groq:openai/gpt-oss-120b">GPT-OSS 120B</option>
+                                        <option value="groq:llama-3.3-70b-versatile" selected>Llama 3.3 70B</option>
+                                        <option value="groq:llama-3.1-8b-instant">Llama 3.1 8B</option>
+                                        <option value="groq:mixtral-8x7b-32768">Mixtral 8x7B</option>
+                                    </optgroup>
+                                    <optgroup label="Gemini">
+                                        <option value="gemini:gemini-pro">Gemini Pro (1.0) ✦</option>
+                                        <option value="gemini:gemini-1.5-flash-001">Gemini 1.5 Flash</option>
+                                        <option value="gemini:gemini-1.5-pro-001">Gemini 1.5 Pro</option>
+                                        <option value="gemini:gemini-2.0-flash">Gemini 2.0 Flash</option>
+                                    </optgroup>
+                                </select>
+
+                                <button class="send-btn" id="sendBtn" title="Send">
+                                    <i data-lucide="send"></i>
+                                </button>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </main>
+
+            <!-- Right Sidebar - Settings & Info -->
+            <aside class="right-sidebar" id="settingsPanel">
+                <div class="sidebar-header">
+                    <h3><i data-lucide="info"></i> About This System</h3>
+                </div>
+
+                <div class="info-section">
+                    <h4>Data Sources</h4>
+                    <div class="source-badge textbook-badge">
+                        <i data-lucide="book"></i>
+                        Medical Textbooks
+                    </div>
+                    <div class="source-badge pubmed-badge">
+                        <i data-lucide="microscope"></i>
+                        PubMed Research
+                    </div>
+                </div>
+
+                <div class="info-section">
+                    <h4>Search Modes</h4>
+                    <ul class="info-list">
+                        <li><strong>Hybrid:</strong> Combines textbooks + PubMed</li>
+                        <li><strong>Textbooks:</strong> Focus on foundational knowledge</li>
+                        <li><strong>PubMed:</strong> Latest research only</li>
+                    </ul>
+                </div>
+
+                <div class="info-section">
+                    <h4>AI Models</h4>
+                    <ul class="info-list">
+                        <li><strong>GPT-OSS 120B:</strong> Most capable</li>
+                        <li><strong>Llama 3.3 70B:</strong> High accuracy</li>
+                        <li><strong>Llama 3.1 8B:</strong> Fastest responses</li>
+                        <li><strong>Gemini:</strong> Alternative provider</li>
+                    </ul>
+                </div>
+
+
+            </aside>
+        </div>
+
+        <!-- OPD Patient Panel (Overlay) -->
+        <div class="opd-overlay" id="opdPanel" style="display:none;">
+            <div class="opd-panel">
+                <!-- Panel Header -->
+                <div class="opd-header">
+                    <div class="opd-header-left" id="opdHeaderLeft">
+                        <i data-lucide="stethoscope"></i>
+                        <h2>OPD Patients</h2>
+                    </div>
+                    <div class="opd-header-right">
+                        <button class="opd-add-btn" id="opdAddBtn" onclick="showPatientForm()">
+                            <i data-lucide="plus"></i>
+                        </button>
+                        <button class="opd-close-btn" onclick="toggleOPD()">
+                            <i data-lucide="x"></i>
+                        </button>
+                    </div>
+                </div>
+
+                <!-- View 1: Patient List -->
+                <div class="opd-view" id="opdListView">
+                    <div class="opd-patient-list" id="opdPatientList">
+                        <!-- Dynamically populated -->
+                    </div>
+                    <div class="opd-empty" id="opdEmpty">
+                        <i data-lucide="clipboard-plus"></i>
+                        <p>No patients added yet.</p>
+                        <span>Click "Add Patient" to create your first OPD case.</span>
+                    </div>
+                </div>
+
+                <!-- View 2: Patient Form -->
+                <div class="opd-view" id="opdFormView" style="display:none;">
+                    <form id="patientForm" class="opd-form" onsubmit="return false;">
+                        <!-- Basic Info -->
+                        <div class="opd-section">
+                            <h3><i data-lucide="user"></i> Basic Information</h3>
+                            <div class="opd-row">
+                                <div class="opd-field">
+                                    <label>Patient Name</label>
+                                    <input type="text" id="pName" placeholder="e.g., Ravi Kumar" required>
+                                </div>
+                                <div class="opd-field opd-field-small">
+                                    <label>Age</label>
+                                    <input type="number" id="pAge" placeholder="45" required>
+                                </div>
+                                <div class="opd-field opd-field-small">
+                                    <label>Sex</label>
+                                    <select id="pSex">
+                                        <option>Male</option>
+                                        <option>Female</option>
+                                        <option>Other</option>
+                                    </select>
+                                </div>
+                                <div class="opd-field opd-field-small">
+                                    <label>OP Number</label>
+                                    <input type="text" id="pOpNumber" placeholder="Auto-generated" readonly style="background: var(--bg-primary); cursor: not-allowed; opacity: 0.8;">
+                                </div>
+                            </div>
+                            <div class="opd-row">
+                                <div class="opd-field">
+                                    <label>Patient Address</label>
+                                    <input type="text" id="pAddress" placeholder="123 Main St, City">
+                                </div>
+                            </div>
+                        </div>
+
+                        <!-- Past & Drug History -->
+                        <div class="opd-section">
+                            <h3><i data-lucide="history"></i> Past & Drug History</h3>
+                            <div class="opd-field" style="margin-bottom: 0.75rem;">
+                                <label>Past Medical History</label>
+                                <textarea id="pPastHistory" rows="2" placeholder="Any known medical conditions (e.g., HTN, DM)..."></textarea>
+                            </div>
+                            <div class="opd-row">
+                                <div class="opd-field">
+                                    <label>Drug History / Regular Tablets</label>
+                                    <textarea id="pDrugHistory" rows="2" placeholder="Medications currently taking..."></textarea>
+                                </div>
+                                <div class="opd-field">
+                                    <label>Family History</label>
+                                    <textarea id="pFamilyHistory" rows="2" placeholder="Relevant family medical history..."></textarea>
+                                </div>
+                            </div>
+                        </div>
+
+                        <!-- Visit Details -->
+                        <div class="opd-section">
+                            <h3><i data-lucide="activity"></i> Visit Details</h3>
+                            
+                            <!-- Clinical Parameters -->
+                            <div class="opd-vitals-grid" style="grid-template-columns: repeat(3, 1fr); margin-bottom: 1rem;">
+                                <div class="opd-vital">
+                                    <label>BP (mmHg)</label>
+                                    <input type="text" id="vBP" placeholder="120/80">
+                                </div>
+                                <div class="opd-vital">
+                                    <label>Sugar (mg/dL)</label>
+                                    <input type="text" id="vSugar" placeholder="140 (RBS)">
+                                </div>
+                                <div class="opd-vital">
+                                    <label>Pulse (bpm)</label>
+                                    <input type="number" id="vPulse" placeholder="72">
+                                </div>
+                                <div class="opd-vital">
+                                    <label>Height (cm)</label>
+                                    <input type="number" id="vHeight" placeholder="170">
+                                </div>
+                                <div class="opd-vital">
+                                    <label>Weight (kg)</label>
+                                    <input type="number" id="vWeight" placeholder="70">
+                                </div>
+                                <div class="opd-vital">
+                                    <label>Temp (°F)</label>
+                                    <input type="text" id="vTemp" placeholder="98.6">
+                                </div>
+                            </div>
+                            
+                            <!-- Visit Text Inputs -->
+                            <div class="opd-field" style="margin-bottom: 0.75rem;">
+                                <label>Patient Complaint</label>
+                                <textarea id="vComplaint" rows="2" placeholder="Primary reason for visit today..."></textarea>
+                            </div>
+                            
+                            <div class="opd-field" style="margin-bottom: 0.75rem;">
+                                <label>Tablet / Treatment History</label>
+                                <textarea id="vTabletHistory" rows="2" placeholder="Medicines prescribed today..."></textarea>
+                            </div>
+
+                            <div class="opd-field">
+                                <label>Additional Visit Notes</label>
+                                <textarea id="pVisitNotes" rows="2"
+                                    placeholder="Doctor's notes, examination findings..."></textarea>
+                            </div>
+                        </div>
+
+                        <!-- Action Buttons -->
+                        <div class="opd-actions">
+                            <button type="button" class="opd-btn-secondary" onclick="showPatientList()">
+                                <i data-lucide="arrow-left"></i> Back
+                            </button>
+                            <button type="button" class="opd-btn-save" onclick="savePatient()">
+                                <i data-lucide="save"></i> Save Patient
+                            </button>
+                        </div>
+                    </form>
+                </div>
+
+                <!-- View 3: Patient Detail (read-only) -->
+                <div class="opd-view" id="opdDetailView" style="display:none;">
+                    <div class="opd-detail-top-actions">
+                        <button type="button" class="opd-btn-secondary" onclick="showPatientList()">
+                            <i data-lucide="arrow-left"></i> Back
+                        </button>
+                        <button type="button" class="opd-btn-delete" onclick="deleteCurrentPatient()">
+                            <i data-lucide="trash-2"></i> Delete
+                        </button>
+                    </div>
+                    <div id="opdDetailContent"></div>
+                    
+                    <!-- Follow-up Entry -->
+                    <div class="opd-section opd-followup-entry">
+                        <h3><i data-lucide="plus-circle"></i> Add Follow-up Visit</h3>
+                        
+                        <div class="opd-vitals-grid" style="grid-template-columns: repeat(3, 1fr); margin-bottom: 0.75rem;">
+                            <div class="opd-vital"><label>BP</label><input type="text" id="fBP" placeholder="120/80"></div>
+                            <div class="opd-vital"><label>Sugar</label><input type="text" id="fSugar" placeholder="140"></div>
+                            <div class="opd-vital"><label>Pulse</label><input type="number" id="fPulse" placeholder="72"></div>
+                            <div class="opd-vital"><label>Height (cm)</label><input type="number" id="fHeight" placeholder="170"></div>
+                            <div class="opd-vital"><label>Weight (kg)</label><input type="number" id="fWeight" placeholder="70"></div>
+                            <div class="opd-vital"><label>Temp (°F)</label><input type="text" id="fTemp" placeholder="98.6"></div>
+                        </div>
+                        
+                        <div class="opd-field" style="margin-bottom: 0.5rem;">
+                            <label>Patient Complaint</label>
+                            <textarea id="fComplaint" rows="2" placeholder="Today's complaints..."></textarea>
+                        </div>
+                        
+                        <div class="opd-field" style="margin-bottom: 0.5rem;">
+                            <label>Tablet History</label>
+                            <textarea id="fTabletHistory" rows="2" placeholder="New medicines prescribed..."></textarea>
+                        </div>
+
+                        <div class="opd-field">
+                            <label>Detailed Notes</label>
+                            <textarea id="pFollowUpNotes" rows="2" placeholder="Doctor's notes..."></textarea>
+                        </div>
+                        
+                        <button type="button" class="opd-btn-save" onclick="addFollowUp()" style="margin-top:0.75rem;">
+                            <i data-lucide="calendar-plus"></i> Save Visit
+                        </button>
+                    </div>
+
+                    <!-- Floating Chat Button -->
+                    <button class="opd-fab shadow-glow" id="opdFab" onclick="toggleOPDChatWidget()" title="Chat with AI">
+                        <i data-lucide="dna"></i>
+                    </button>
+
+                    <!-- Chat Widget -->
+                    <div class="opd-chat-widget shadow-xl" id="opdChatWidget" style="display:none;">
+                        <!-- Header -->
+                        <div class="chat-widget-header">
+                            <div class="chat-header-info">
+                                <div class="chat-header-avatar">
+                                    <i data-lucide="dna"></i>
+                                </div>
+                                <div class="chat-header-text">
+                                    <strong>MedRAG AI</strong>
+                                    <span>We're online...</span>
+                                </div>
+                            </div>
+                            <div class="chat-header-actions">
+                                <button type="button" onclick="clearPatientChat()" title="Restart chat"><i data-lucide="rotate-cw"></i></button>
+                                <button type="button" onclick="toggleOPDChatWidget()" title="Minimize"><i data-lucide="chevron-down"></i></button>
+                            </div>
+                        </div>
+
+                        <!-- Chat Messages Area -->
+                        <div class="chat-widget-messages opd-chat-messages" id="opdChatMessages">
+                            <div class="message assistant-message">
+                                Hi there! I am the AI assistant for this patient. Click "Analyze with AI" below to get started, or ask me a question!
+                            </div>
+                        </div>
+
+                        <!-- Quick Replies -->
+                        <div class="chat-widget-quick-replies" id="chatWidgetQuickReplies">
+                            <button type="button" class="quick-reply-btn" id="btnQuickAnalyze" onclick="generatePatientAnalysis()">Analyze with AI</button>
+                        </div>
+
+                        <!-- Input Area -->
+                        <div class="chat-widget-input-row">
+                            <textarea id="opdChatInput" rows="1" placeholder="Enter message" onkeydown="if(event.key === 'Enter' && !event.shiftKey) { event.preventDefault(); sendPatientChatMessage(); }"></textarea>
+                            <button type="button" id="opdChatSendBtn" onclick="sendPatientChatMessage()">
+                                <i data-lucide="send"></i>
+                            </button>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <script src="https://cdn.jsdelivr.net/npm/marked/marked.min.js"></script>
+    <script src="scripts.js"></script>
+</body>
+
+</html>
